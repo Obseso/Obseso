@@ -1,121 +1,170 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import {
+  House,
+  Dumbbell,
+  Utensils,
+  Scale,
+  CalendarDays,
+  Settings,
+  ChevronRight
+} from 'lucide-react'
 import './App.css'
 
+const tabs = [
+  { name: 'Inicio', icon: House },
+  { name: 'Entreno', icon: Dumbbell },
+  { name: 'Nutrición', icon: Utensils },
+  { name: 'Peso', icon: Scale },
+  { name: 'Plan', icon: CalendarDays }
+]
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [page, setPage] = useState('Inicio')
+
+  const date = new Date().toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  })
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+    <div className="app">
+      <header className="header">
+       <img
+  className="brand-logo"
+  src="/logo-obseso.PNG"
+  alt="obseso"
+/>
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          className="icon-button"
+          aria-label="Ajustes"
+          onClick={() => setPage('Ajustes')}
         >
-          Count is {count}
+          <Settings size={22} />
         </button>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
+      <main className="content">
+        {page === 'Inicio' ? (
+          <>
+            <p className="eyebrow">{date}</p>
+            <h1>Tu progreso.</h1>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            <div className="dashboard">
+              <section className="card nutrition">
+                <div className="card-heading">
+                  <Utensils size={18} />
+                  NUTRICIÓN
+                </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+                <div className="nutrition-body">
+                  <div className="calorie-ring">
+                    <strong>0</strong>
+                    <span>kcal</span>
+                  </div>
+
+                  <div className="macros">
+                    {['Proteínas', 'Carbohidratos', 'Grasas'].map(
+                      macro => (
+                        <div className="macro" key={macro}>
+                          <div className="macro-label">
+                            <span>{macro}</span>
+                            <span>0 g</span>
+                          </div>
+                          <div className="progress-track" />
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  className="text-button"
+                  onClick={() => setPage('Nutrición')}
+                >
+                  Registrar alimentos
+                  <ChevronRight size={16} />
+                </button>
+              </section>
+
+              <section className="card workout">
+                <div className="card-heading">
+                  <Dumbbell size={18} />
+                  ENTRENAMIENTO
+                </div>
+                <h2>Tu próximo entreno</h2>
+                <p>Comienza a registrar tu progreso.</p>
+                <button
+                  className="primary-button"
+                  onClick={() => setPage('Entreno')}
+                >
+                  Iniciar entrenamiento
+                </button>
+              </section>
+
+              <section className="card">
+                <div className="card-heading">
+                  <Scale size={18} />
+                  PESO CORPORAL
+                </div>
+                <h2 className="metric">— kg</h2>
+                <button
+                  className="text-button"
+                  onClick={() => setPage('Peso')}
+                >
+                  Registrar peso
+                  <ChevronRight size={16} />
+                </button>
+              </section>
+
+              <section className="card">
+                <div className="card-heading">
+                  <CalendarDays size={18} />
+                  PLAN SEMANAL
+                </div>
+                <h2 className="metric">0 / 0</h2>
+                <button
+                  className="text-button"
+                  onClick={() => setPage('Plan')}
+                >
+                  Ver planificación
+                  <ChevronRight size={16} />
+                </button>
+              </section>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="eyebrow">OBSESO</p>
+            <h1>{page}</h1>
+            <section className="card">
+              <h2>Próximamente</h2>
+              <p>Estamos construyendo esta sección.</p>
+              <button
+                className="primary-button"
+                onClick={() => setPage('Inicio')}
+              >
+                Volver al inicio
+              </button>
+            </section>
+          </>
+        )}
+      </main>
+
+      <nav className="bottom-nav">
+        {tabs.map(({ name, icon: Icon }) => (
+          <button
+            key={name}
+            className={page === name ? 'nav-item active' : 'nav-item'}
+            onClick={() => setPage(name)}
+            aria-current={page === name ? 'page' : undefined}
+          >
+            <Icon size={22} strokeWidth={1.7} />
+            <span>{name}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
   )
 }
 
