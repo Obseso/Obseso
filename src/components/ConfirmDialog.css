@@ -1,0 +1,70 @@
+.confirm-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 40px);
+  max-width: 380px;
+  box-sizing: border-box;
+  background: #262626;
+  border: 1px solid #333333;
+  border-radius: 22px;
+  padding: 28px;
+  color: #FFFFFF;
+  text-align: center;
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+.confirm-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 18px;
+  border-radius: 18px;
+  background: rgba(255, 82, 82, 0.1);
+  color: #FF5252;
+}
+
+.confirm-dialog h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.confirm-dialog p {
+  color: #A6A6A6;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.confirm-actions button {
+  min-height: 48px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm-cancel {
+  background: #333333;
+  color: #FFFFFF;
+  border: 1px solid #444444;
+}
+
+.confirm-delete {
+  background: #D94343;
+  color: #FFFFFF;
+  border: none;
+}

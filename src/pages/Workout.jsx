@@ -3,7 +3,9 @@ import { Dumbbell, Plus, History, X } from 'lucide-react'
 import ExerciseSelector from '../components/ExerciseSelector'
 import './Workout.css'
 import ExerciseSets from '../components/ExerciseSets'
+import ConfirmDialog from '../components/ConfirmDialog'
 export default function Workout() {
+  const [exerciseToDelete, setExerciseToDelete] = useState(null)
   const [active, setActive] = useState(false)
   const [showSelector, setShowSelector] = useState(false)
   const [selectedExercises, setSelectedExercises] = useState([])
@@ -73,8 +75,8 @@ export default function Workout() {
         className="remove-exercise"
         aria-label="Eliminar ejercicio"
         onClick={() =>
-          removeExercise(exercise.instanceId)
-        }
+  setExerciseToDelete(exercise.instanceId)
+}
       >
         <X size={20} />
       </button>
@@ -142,6 +144,18 @@ export default function Workout() {
           onSelect={addExercise}
         />
       )}
+      
+      {exerciseToDelete !== null && (
+  <ConfirmDialog
+    title="¿Eliminar ejercicio?"
+    message="Se eliminará el ejercicio y todas sus series registradas. Esta acción no se puede deshacer."
+    onCancel={() => setExerciseToDelete(null)}
+    onConfirm={() => {
+      removeExercise(exerciseToDelete)
+      setExerciseToDelete(null)
+    }}
+  />
+)}
     </section>
   )
 }

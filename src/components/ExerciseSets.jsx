@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Plus, Check, X } from 'lucide-react'
 import './ExerciseSets.css'
-
+import ConfirmDialog from './ConfirmDialog'
 export default function ExerciseSets() {
+  const [setToDelete, setSetToDelete] = useState(null)
   const [metric, setMetric] = useState('RIR')
 
   const [sets, setSets] = useState([
@@ -152,7 +153,7 @@ export default function ExerciseSets() {
             <button
               className="set-remove"
               aria-label="Eliminar serie"
-              onClick={() => removeSet(set.id)}
+              onClick={() => setSetToDelete(set.id)}
             >
               <X size={16} />
             </button>
@@ -164,6 +165,18 @@ export default function ExerciseSets() {
         <Plus size={18} />
         Añadir serie
       </button>
+      
+      {setToDelete !== null && (
+  <ConfirmDialog
+    title="¿Eliminar serie?"
+    message="Se perderán los datos registrados en esta serie. Esta acción no se puede deshacer."
+    onCancel={() => setSetToDelete(null)}
+    onConfirm={() => {
+      removeSet(setToDelete)
+      setSetToDelete(null)
+    }}
+  />
+)}
     </div>
   )
 }
