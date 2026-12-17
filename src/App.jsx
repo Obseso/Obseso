@@ -9,7 +9,7 @@ import {
   ChevronRight
 } from 'lucide-react'
 import './App.css'
-
+import Workout from './pages/Workout'
 const tabs = [
   { name: 'Inicio', icon: House },
   { name: 'Entreno', icon: Dumbbell },
@@ -133,7 +133,9 @@ function App() {
               </section>
             </div>
           </>
-        ) : (
+        ) : page === 'Entreno' ? (
+  <Workout />
+) : (
           <>
             <p className="eyebrow">OBSESO</p>
             <h1>{page}</h1>

@@ -1,0 +1,168 @@
+.workout-page {
+  padding: 32px 0 100px;
+}
+
+.workout-page h1 {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin-bottom: 8px;
+}
+
+.workout-subtitle {
+  color: #A6A6A6;
+  margin-bottom: 32px;
+}
+
+.workout-card {
+  background: #262626;
+  border: 1px solid #333333;
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.workout-card > svg {
+  color: #FFD21F;
+  margin-bottom: 20px;
+}
+
+.workout-card h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.workout-card p {
+  color: #A6A6A6;
+  margin-bottom: 24px;
+}
+
+.workout-button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #1C1C1C;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.workout-section {
+  margin-top: 32px;
+}
+
+.workout-section h2 {
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+
+.workout-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 20px;
+  border: 1px dashed #444444;
+  border-radius: 16px;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.workout-add svg {
+  color: #FFD21F;
+}
+
+.workout-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 20px;
+  background: #262626;
+  border: 1px solid #333333;
+  border-radius: 20px;
+  color: #A6A6A6;
+  text-align: center;
+}.active-workout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.workout-cancel {
+  background: transparent;
+  border: none;
+  color: #FF6666;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.active-exercise {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #262626;
+  border: 1px solid #333333;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.active-exercise > svg {
+  color: #FFD21F;
+  flex-shrink: 0;
+}
+
+.active-exercise-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.active-exercise-info h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.active-exercise-info p {
+  color: #A6A6A6;
+  font-size: 13px;
+}
+
+.remove-exercise {
+  background: transparent;
+  border: none;
+  color: #A6A6A6;
+  cursor: pointer;
+  padding: 8px;
+}.active-exercise {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+}
+
+.active-exercise-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.active-exercise-header > svg {
+  color: #FFD21F;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .active-exercise {
+    padding: 12px;
+  }
+}
