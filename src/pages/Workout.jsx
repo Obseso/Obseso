@@ -1,20 +1,61 @@
-import { useState } from 'react'
-import { Dumbbell, Plus, History, X } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { Dumbbell, Plus, History, X, Clock } from 'lucide-react'
 import ExerciseSelector from '../components/ExerciseSelector'
 import './Workout.css'
 import ExerciseSets from '../components/ExerciseSets'
-import ConfirmDialog from '../components/ConfirmDialog'
+import ConfirmDialog from '../components/ConfirmDialog' 
+import { calculateTrainingMetrics } from '../utils/trainingMetrics'
+import { getWorkoutHistory, saveWorkout } from '../data/workoutHistory'
+import WorkoutSummary from '../components/WorkoutSummary'
 export default function Workout() {
   const [exerciseToDelete, setExerciseToDelete] = useState(null)
   const [active, setActive] = useState(false)
   const [showSelector, setShowSelector] = useState(false)
   const [selectedExercises, setSelectedExercises] = useState([])
+  const [startedAt, setStartedAt] = useState(null)
+  const [elapsedTime, setElapsedTime] = useState(0)
+  const [pausedAt, setPausedAt] = useState(null)
+  const [history, setHistory] = useState(getWorkoutHistory)
+  const [showFinish, setShowFinish] = useState(false)
+  const [sessionRpe, setSessionRpe] = useState('')
+  const updateExerciseSets = useCallback((exerciseId, data) => {
+    setSelectedExercises(previous =>
+      previous.map(exercise =>
+        exercise.instanceId === exerciseId
+          ? { ...exercise, sets: data.sets, metric: data.metric }
+          : exercise
+      )
+    )
+  }, [])
+  useEffect(() => {
+    if (!active || startedAt === null || showFinish) return
 
-  function startWorkout() {
+    const timer = setInterval(() => {
+      setElapsedTime(
+        Math.floor((Date.now() - startedAt) / 1000)
+      )
+    }, 1000)
+
+    return () => clearInterval(timer)
+  }, [active, startedAt, showFinish])
+
+  function formatTime(seconds) {
+    const hours = Math.floor(seconds / 3600)
+    const minutes = Math.floor((seconds % 3600) / 60)
+    const secs = seconds % 60
+
+    return [hours, minutes, secs]
+      .map(value => String(value).padStart(2, '0'))
+      .join(':')
+  }
+    function startWorkout() {
+    setStartedAt(Date.now())
+    setElapsedTime(0)
     setSelectedExercises([])
     setActive(true)
     setShowSelector(true)
   }
+  
 
   function addExercise(exercise) {
     setSelectedExercises(previous => [
@@ -29,7 +70,82 @@ export default function Workout() {
       previous.filter(e => e.instanceId !== instanceId)
     )
   }
+function openFinishWorkout() {
+  const metrics = calculateTrainingMetrics(
+    selectedExercises,
+    elapsedTime
+  )
 
+  if (metrics.totalSets === 0) {
+    window.alert('Completa al menos una serie.')
+    return
+  }
+
+  const now = Date.now()
+
+  setElapsedTime(
+    Math.floor((now - startedAt) / 1000)
+  )
+
+  setPausedAt(now)
+  setSessionRpe('')
+  setShowFinish(true)
+}
+function resumeWorkout() {
+  if (pausedAt !== null) {
+    setStartedAt(previous =>
+      previous + (Date.now() - pausedAt)
+    )
+  }
+
+  setPausedAt(null)
+  setShowFinish(false)
+}
+function finishWorkout() {
+  const duration = elapsedTime
+
+  const exercises = selectedExercises
+    .map(exercise => ({
+      ...exercise,
+      sets: (exercise.sets || []).filter(
+        set => set.done
+      )
+    }))
+    .filter(exercise => exercise.sets.length > 0)
+
+  const metrics = calculateTrainingMetrics(
+    exercises,
+    duration,
+    sessionRpe
+  )
+
+  try {
+    const savedWorkout = saveWorkout({
+      startedAt: new Date(startedAt).toISOString(),
+      finishedAt: new Date().toISOString(),
+      exercises,
+      metrics
+    })
+
+    setHistory(previous => [
+      savedWorkout,
+      ...previous
+    ])
+
+    setShowFinish(false)
+    setShowSelector(false)
+    setActive(false)
+    setSelectedExercises([])
+    setStartedAt(null)
+    setPausedAt(null)
+    setElapsedTime(0)
+    setSessionRpe('')
+  } catch {
+    window.alert(
+      'No se ha podido guardar el entrenamiento.'
+    )
+  }
+}
   function cancelWorkout() {
     if (window.confirm('¿Quieres cancelar el entrenamiento?')) {
       setActive(false)
@@ -43,18 +159,29 @@ export default function Workout() {
       {active ? (
         <>
           <div className="active-workout-header">
-            <h1>Entrenamiento.</h1>
-            <button
-              className="workout-cancel"
-              onClick={cancelWorkout}
-            >
-              Cancelar
-            </button>
-          </div>
+  <h1>Entrenamiento.</h1>
 
-          <p className="workout-subtitle">
-            Entrenamiento en curso
-          </p>
+  <div className="workout-header-actions">
+    <button
+      className="workout-cancel"
+      onClick={cancelWorkout}
+    >
+      Cancelar
+    </button>
+
+    <button
+      className="workout-finish"
+      onClick={openFinishWorkout}
+    >
+      Finalizar
+    </button>
+  </div>
+</div>
+
+          <div className="workout-timer">
+  <Clock size={16} />
+  <span>{formatTime(elapsedTime)}</span>
+</div>
 
           {selectedExercises.map(exercise => (
   <div
@@ -82,7 +209,10 @@ export default function Workout() {
       </button>
     </div>
 
-    <ExerciseSets />
+    <ExerciseSets
+  exerciseId={exercise.instanceId}
+  onChange={updateExerciseSets}
+/>
   </div>
 ))}
 
@@ -130,14 +260,96 @@ export default function Workout() {
           <div className="workout-section">
             <h2>Historial</h2>
 
-            <div className="workout-empty">
-              <History size={28} />
-              <p>Aún no tienes entrenamientos registrados.</p>
-            </div>
+            {history.length === 0 ? (
+  <div className="workout-empty">
+    <History size={28} />
+    <p>Aún no tienes entrenamientos registrados.</p>
+  </div>
+) : (
+  <div className="workout-history-list">
+    {history.map(workout => (
+      <div
+        className="workout-history-card"
+        key={workout.id}
+      >
+        <h3>Entrenamiento de fuerza</h3>
+
+        <p>
+          {new Date(workout.startedAt)
+            .toLocaleDateString('es-ES', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric'
+            })}
+        </p>
+
+        <div className="workout-history-stats">
+          <div>
+            <span>Duración</span>
+            <strong>
+              {formatTime(workout.metrics.durationSeconds)}
+            </strong>
           </div>
+
+          <div>
+            <span>Volumen</span>
+            <strong>
+              {workout.metrics.totalVolume
+                .toLocaleString('es-ES')} kg
+            </strong>
+          </div>
+
+          <div>
+            <span>Series</span>
+            <strong>
+              {workout.metrics.totalSets}
+            </strong>
+          </div>
+
+          <div>
+            <span>RPE medio</span>
+            <strong>
+              {workout.metrics.averageRpe
+                ?.toFixed(1) ?? '—'}
+            </strong>
+          </div>
+
+          <div>
+            <span>RIR medio</span>
+            <strong>
+              {workout.metrics.averageRir
+                ?.toFixed(1) ?? '—'}
+            </strong>
+          </div>
+
+          <div>
+            <span>Carga interna</span>
+            <strong className="history-load">
+              {workout.metrics.internalLoad == null
+                ? '—'
+                : `${Math.round(
+                    workout.metrics.internalLoad
+                  )} UA`}
+            </strong>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+</div>
         </>
       )}
-
+{showFinish && (
+  <WorkoutSummary
+    exercises={selectedExercises}
+    duration={elapsedTime}
+    sessionRpe={sessionRpe}
+    onRpeChange={setSessionRpe}
+    onClose={resumeWorkout}
+    onSave={finishWorkout}
+  />
+)}
       {showSelector && (
         <ExerciseSelector
           onClose={() => setShowSelector(false)}

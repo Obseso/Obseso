@@ -1,15 +1,17 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Plus, Check, X } from 'lucide-react'
 import './ExerciseSets.css'
 import ConfirmDialog from './ConfirmDialog'
-export default function ExerciseSets() {
+export default function ExerciseSets({ exerciseId, onChange }) {
   const [setToDelete, setSetToDelete] = useState(null)
   const [metric, setMetric] = useState('RIR')
 
   const [sets, setSets] = useState([
     { id: 1, kg: '', reps: '', effort: '', done: false }
   ])
-
+    useEffect(() => {
+    onChange?.(exerciseId, { sets, metric })
+  }, [exerciseId, sets, metric, onChange])
   function addSet() {
     setSets(previous => [
       ...previous,
